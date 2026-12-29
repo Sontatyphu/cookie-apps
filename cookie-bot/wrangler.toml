@@ -1,0 +1,29 @@
+name = "cookie-bot"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[vars]
+GRAPH_VERSION = "v26.0"
+PAGE_ID = "100000000000000"   # đổi thành ID fanpage của bạn
+# "1" = chạy thử: ghi nhật ký nhưng KHÔNG gửi gì lên Facebook. Đổi thành "0" khi chạy thật.
+DRY_RUN = "1"
+HANDOVER_APP_ID = "263902037430900"   # hộp thư page (Meta Business Suite / Meta AI)
+
+[triggers]
+crons = ["7 * * * *"]   # chép nhật ký dự phòng về D1, làm mới bản sao kịch bản
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cookie-bot"
+database_id = "DAN-DATABASE-ID-CUA-BAN"   # npx wrangler d1 create cookie-bot
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "DAN-KV-ID-CUA-BAN"            # npx wrangler kv namespace create FILES
+
+# Bí mật (KHÔNG ghi vào file này) — đặt bằng: npx wrangler secret put <TÊN>
+#   PAGE_TOKEN      Page Access Token của fanpage
+#   APP_SECRET      App Secret của Meta App
+#   VERIFY_TOKEN    chuỗi tự đặt, dán y hệt vào ô Verify Token trên Meta
+#   ADMIN_PASSWORD  mật khẩu đăng nhập app Cookie Bot

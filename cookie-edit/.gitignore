@@ -1,0 +1,7 @@
+.venv/
+.runtime/
+jobs/
+output/
+assets/nhac-nen.mp3
+__pycache__/
+.DS_Store

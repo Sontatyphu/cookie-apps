@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookie Clone Voice</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍪</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">🍪</span><div><h1>Cookie Clone Voice</h1><small>Clone giọng tiếng Việt · chạy trên máy anh · miễn phí</small></div></div>
+  <div class="hright"><div id="status" class="pill wait">Đang nạp model...</div><button id="quitBtn" title="Tắt app (giải phóng bộ nhớ)">⏻ Tắt app</button></div>
+</header>
+
+<nav>
+  <button data-tab="studio" class="active">🎙️ Đọc văn bản</button>
+  <button data-tab="voices">🧬 Giọng của tôi</button>
+  <button data-tab="history">🕘 Lịch sử</button>
+  <button data-tab="dict">📖 Từ điển phát âm</button>
+  <button data-tab="api">🔌 API</button>
+</nav>
+
+<main>
+<!-- ── ĐỌC VĂN BẢN ── -->
+<section id="tab-studio" class="tab active">
+  <div class="grid">
+    <div class="card">
+      <label class="lbl">Giọng đọc</label>
+      <select id="voiceSelect"></select>
+      <label class="lbl">Văn bản <span id="charCount" class="muted"></span></label>
+      <textarea id="text" rows="12" placeholder="Dán kịch bản vào đây. Văn bản dài bao nhiêu cũng được, app tự chia câu.&#10;&#10;Mẹo: chèn [cười], [thở dài], [hắng giọng] để thêm cảm xúc (thử nghiệm)."></textarea>
+      <div class="row3">
+        <div><label class="lbl">Tốc độ <b id="speedVal">1.00×</b></label><input id="speed" type="range" min="0.7" max="1.4" step="0.05" value="1"></div>
+        <div><label class="lbl">Nghỉ giữa câu <b id="pauseVal">0.30s</b></label><input id="pause" type="range" min="0" max="1.2" step="0.05" value="0.3"></div>
+        <div><label class="lbl">Độ biến hoá <b id="tempVal">0.8</b></label><input id="temp" type="range" min="0.3" max="1.1" step="0.05" value="0.8"></div>
+      </div>
+      <button id="genBtn" class="primary big">✨ Tạo giọng đọc</button>
+      <div id="genProgress" class="progress hidden"><div class="bar"></div><span></span></div>
+    </div>
+
+    <div class="card" id="resultCard">
+      <div id="resultEmpty" class="empty">Kết quả sẽ hiện ở đây.<br><span class="muted">Mỗi câu có thể nghe riêng, sửa chữ và đọc lại mà không phải tạo lại cả bài.</span></div>
+      <div id="result" class="hidden">
+        <h3 id="resTitle"></h3>
+        <div class="muted" id="resMeta"></div>
+        <audio id="resAudio" controls></audio>
+        <div class="dl">
+          <a id="dlMp3" class="btn">⬇ MP3</a>
+          <a id="dlWav" class="btn">⬇ WAV</a>
+          <a id="dlSrt" class="btn">⬇ Phụ đề SRT</a>
+        </div>
+        <details class="retime">
+          <summary>Đổi tốc độ / khoảng nghỉ (không cần đọc lại)</summary>
+          <div class="row3">
+            <div><label class="lbl">Tốc độ <b id="rSpeedVal"></b></label><input id="rSpeed" type="range" min="0.7" max="1.4" step="0.05"></div>
+            <div><label class="lbl">Nghỉ giữa câu <b id="rPauseVal"></b></label><input id="rPause" type="range" min="0" max="1.2" step="0.05"></div>
+            <div><button id="retimeBtn" class="btn">Áp dụng</button></div>
+          </div>
+        </details>
+        <h4>Từng câu</h4>
+        <ol id="segments"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── GIỌNG CỦA TÔI ── -->
+<section id="tab-voices" class="tab">
+  <div class="grid">
+    <div class="card">
+      <h3>Tạo giọng mới</h3>
+      <ol class="tips">
+        <li>Ngồi phòng yên tĩnh, mic cách miệng 15–20 cm.</li>
+        <li>Đọc tự nhiên như khi quay video, <b>10–30 giây</b> là đủ. App tự chọn ra 8 giây tốt nhất.</li>
+        <li>Giọng mẫu đọc kiểu nào thì giọng clone đọc kiểu đó. Muốn có giọng hào hứng thì đọc mẫu thật hào hứng.</li>
+      </ol>
+      <label class="lbl">Tên giọng</label>
+      <input id="vName" placeholder="Ví dụ: Sơn – tự nhiên">
+
+      <div class="script">
+        <div class="muted">Đoạn gợi ý để đọc:</div>
+        <p id="scriptText">Xin chào cả nhà, mình là Sơn. Hôm nay mình sẽ chia sẻ với mọi người một cách dùng AI rất đơn giản, giúp tiết kiệm hàng giờ làm việc mỗi ngày. Các bạn cứ làm theo từng bước, mình đảm bảo ai cũng làm được.</p>
+      </div>
+
+      <div class="rec">
+        <button id="recBtn" class="primary">⏺ Thu âm</button>
+        <span id="recTime" class="muted">hoặc</span>
+        <label class="btn file">📁 Chọn file âm thanh / video<input id="vFile" type="file" accept="audio/*,video/*" hidden></label>
+      </div>
+      <div id="recPreview" class="hidden"><audio id="recAudio" controls></audio><span id="recInfo" class="muted"></span></div>
+      <label class="check"><input id="vDenoise" type="checkbox" checked> Lọc tiếng ồn nền (bỏ chọn nếu thu bằng mic xịn trong phòng thu)</label>
+      <button id="vCreate" class="primary big" disabled>🧬 Clone giọng này</button>
+      <div id="vProgress" class="progress hidden"><div class="bar"></div><span></span></div>
+    </div>
+    <div class="card">
+      <h3>Danh sách giọng</h3>
+      <div id="myVoices"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── LỊCH SỬ ── -->
+<section id="tab-history" class="tab">
+  <div class="card"><div id="historyList"></div></div>
+</section>
+
+<!-- ── TỪ ĐIỂN ── -->
+<section id="tab-dict" class="tab">
+  <div class="card">
+    <h3>Từ điển phát âm</h3>
+    <p class="muted">Từ nào đọc sai thì thêm vào đây để app đọc theo cách anh muốn. Mặc định phân biệt chữ hoa/thường, ví dụ "AI" khác "ai".</p>
+    <table class="dict"><thead><tr><th>Chữ viết</th><th>Đọc thành</th><th>Phân biệt hoa/thường</th><th></th></tr></thead><tbody id="dictBody"></tbody></table>
+    <div class="rowbtn"><button id="dictAdd" class="btn">+ Thêm từ</button><button id="dictSave" class="primary">💾 Lưu từ điển</button></div>
+    <h4>Nghe thử</h4>
+    <div class="rowbtn"><input id="dictTest" value="Hôm nay mình hướng dẫn dùng AI và Claude để làm video TikTok."><button id="dictTestBtn" class="btn">▶ Đọc thử</button></div>
+    <audio id="dictAudio" controls class="hidden"></audio>
+  </div>
+</section>
+
+<!-- ── API ── -->
+<section id="tab-api" class="tab">
+  <div class="card">
+    <h3>Dùng giọng trong code / agent (thay ElevenLabs)</h3>
+    <p>App có API giống OpenAI TTS. Agent hay script nào đang gọi TTS chỉ cần đổi địa chỉ sang <code id="baseUrl"></code>.</p>
+    <pre id="curlEx"></pre>
+    <pre id="pyEx"></pre>
+    <p class="muted">Tham số <code>voice</code> nhận tên giọng của anh (ví dụ "Sơn – tự nhiên"), id giọng, hoặc tên giọng có sẵn ("Ngọc Huyền", "Hải Đăng"...). Bỏ trống thì dùng giọng anh tạo gần nhất. Header trả về <code>X-Generation-Id</code>, gọi <code>GET /v1/audio/speech/&lt;id&gt;/srt</code> để lấy phụ đề.</p>
+  </div>
+</section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

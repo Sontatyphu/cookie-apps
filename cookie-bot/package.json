@@ -1,0 +1,16 @@
+{
+  "name": "cookie-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8787",
+    "db:local": "wrangler d1 migrations apply cookie-bot --local",
+    "db:remote": "wrangler d1 migrations apply cookie-bot --remote",
+    "deploy": "wrangler deploy",
+    "test": "node test/smoke.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.42.0"
+  }
+}

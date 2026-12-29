@@ -1,0 +1,6 @@
+# Chép thành .dev.vars để chạy thử trên máy. KHÔNG đưa .dev.vars lên GitHub.
+ADMIN_PASSWORD=mat-khau-thu
+APP_SECRET=app-secret-thu
+VERIFY_TOKEN=verify-thu
+PAGE_TOKEN=page-token-thu
+DRY_RUN=1
